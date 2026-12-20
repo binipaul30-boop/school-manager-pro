@@ -1,0 +1,11 @@
+# Caddy obtient et renouvelle seul le certificat HTTPS (Let's Encrypt) pour le domaine défini dans .env (variable DOMAIN).
+# Prérequis : l'enregistrement DNS du domaine pointe vers ce serveur, et les ports 80 et 443 sont ouverts.
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 80MB
+	}
+	# L'application n'utilise pas l'optimiseur d'images de Next.js : on ferme ce point d'entrée.
+	respond /_next/image* 404
+	reverse_proxy app:3000
+}

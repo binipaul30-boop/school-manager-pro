@@ -1,0 +1,51 @@
+{
+  "name": "school-manager-pro",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "test": "node tests/run-all.js",
+    "check:schema": "node scripts/check-schema.js",
+    "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "db:seed:demo": "tsx --env-file-if-exists=.env prisma/seed.ts --demo",
+    "test:db": "tsx --env-file-if-exists=.env tests/db/isolation.ts",
+    "subscriptions:notify": "tsx --env-file-if-exists=.env scripts/notify-subscriptions.ts",
+    "files:migrate": "node scripts/move-files.js",
+    "sms:send": "tsx --env-file-if-exists=.env scripts/send-sms.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.0.2",
+    "@prisma/client": "5.22.0",
+    "bcryptjs": "2.4.3",
+    "exceljs": "4.4.0",
+    "jose": "5.9.6",
+    "jszip": "3.10.1",
+    "next": "15.5.29",
+    "pdf-lib": "1.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "20.17.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.5.23",
+    "prisma": "5.22.0",
+    "tailwindcss": "3.4.15",
+    "tsx": "4.19.2",
+    "typescript": "5.6.3"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "overrides": {
+    "postcss": "$postcss"
+  }
+}
