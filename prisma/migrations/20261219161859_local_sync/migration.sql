@@ -1,299 +1,299 @@
 -- DropForeignKey
-ALTER TABLE "Absence" DROP CONSTRAINT "Absence_enrollmentId_tenant_fkey";
+ALTER TABLE "Absence" DROP CONSTRAINT IF EXISTS "Absence_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Absence" DROP CONSTRAINT "Absence_school_fkey";
+ALTER TABLE "Absence" DROP CONSTRAINT IF EXISTS "Absence_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "AcademicYear" DROP CONSTRAINT "AcademicYear_school_fkey";
+ALTER TABLE "AcademicYear" DROP CONSTRAINT IF EXISTS "AcademicYear_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "AuditLog" DROP CONSTRAINT "AuditLog_school_fkey";
+ALTER TABLE "AuditLog" DROP CONSTRAINT IF EXISTS "AuditLog_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "AuditLog" DROP CONSTRAINT "AuditLog_userId_tenant_fkey";
+ALTER TABLE "AuditLog" DROP CONSTRAINT IF EXISTS "AuditLog_userId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Book" DROP CONSTRAINT "Book_school_fkey";
+ALTER TABLE "Book" DROP CONSTRAINT IF EXISTS "Book_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "CashClosure" DROP CONSTRAINT "CashClosure_school_fkey";
+ALTER TABLE "CashClosure" DROP CONSTRAINT IF EXISTS "CashClosure_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Charge" DROP CONSTRAINT "Charge_enrollmentId_tenant_fkey";
+ALTER TABLE "Charge" DROP CONSTRAINT IF EXISTS "Charge_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Charge" DROP CONSTRAINT "Charge_school_fkey";
+ALTER TABLE "Charge" DROP CONSTRAINT IF EXISTS "Charge_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ClassSubject" DROP CONSTRAINT "ClassSubject_classroomId_tenant_fkey";
+ALTER TABLE "ClassSubject" DROP CONSTRAINT IF EXISTS "ClassSubject_classroomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ClassSubject" DROP CONSTRAINT "ClassSubject_school_fkey";
+ALTER TABLE "ClassSubject" DROP CONSTRAINT IF EXISTS "ClassSubject_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ClassSubject" DROP CONSTRAINT "ClassSubject_subjectId_tenant_fkey";
+ALTER TABLE "ClassSubject" DROP CONSTRAINT IF EXISTS "ClassSubject_subjectId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ClassSubject" DROP CONSTRAINT "ClassSubject_teacherId_tenant_fkey";
+ALTER TABLE "ClassSubject" DROP CONSTRAINT IF EXISTS "ClassSubject_teacherId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Classroom" DROP CONSTRAINT "Classroom_headTeacherId_tenant_fkey";
+ALTER TABLE "Classroom" DROP CONSTRAINT IF EXISTS "Classroom_headTeacherId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Classroom" DROP CONSTRAINT "Classroom_levelId_tenant_fkey";
+ALTER TABLE "Classroom" DROP CONSTRAINT IF EXISTS "Classroom_levelId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Classroom" DROP CONSTRAINT "Classroom_roomId_tenant_fkey";
+ALTER TABLE "Classroom" DROP CONSTRAINT IF EXISTS "Classroom_roomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Classroom" DROP CONSTRAINT "Classroom_school_fkey";
+ALTER TABLE "Classroom" DROP CONSTRAINT IF EXISTS "Classroom_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Classroom" DROP CONSTRAINT "Classroom_yearId_tenant_fkey";
+ALTER TABLE "Classroom" DROP CONSTRAINT IF EXISTS "Classroom_yearId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Discount" DROP CONSTRAINT "Discount_enrollmentId_tenant_fkey";
+ALTER TABLE "Discount" DROP CONSTRAINT IF EXISTS "Discount_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Discount" DROP CONSTRAINT "Discount_school_fkey";
+ALTER TABLE "Discount" DROP CONSTRAINT IF EXISTS "Discount_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Enrollment" DROP CONSTRAINT "Enrollment_classroomId_tenant_fkey";
+ALTER TABLE "Enrollment" DROP CONSTRAINT IF EXISTS "Enrollment_classroomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Enrollment" DROP CONSTRAINT "Enrollment_school_fkey";
+ALTER TABLE "Enrollment" DROP CONSTRAINT IF EXISTS "Enrollment_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Enrollment" DROP CONSTRAINT "Enrollment_studentId_tenant_fkey";
+ALTER TABLE "Enrollment" DROP CONSTRAINT IF EXISTS "Enrollment_studentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Enrollment" DROP CONSTRAINT "Enrollment_yearId_tenant_fkey";
+ALTER TABLE "Enrollment" DROP CONSTRAINT IF EXISTS "Enrollment_yearId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Evaluation" DROP CONSTRAINT "Evaluation_classSubjectId_tenant_fkey";
+ALTER TABLE "Evaluation" DROP CONSTRAINT IF EXISTS "Evaluation_classSubjectId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Evaluation" DROP CONSTRAINT "Evaluation_school_fkey";
+ALTER TABLE "Evaluation" DROP CONSTRAINT IF EXISTS "Evaluation_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Evaluation" DROP CONSTRAINT "Evaluation_termId_tenant_fkey";
+ALTER TABLE "Evaluation" DROP CONSTRAINT IF EXISTS "Evaluation_termId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Event" DROP CONSTRAINT "Event_school_fkey";
+ALTER TABLE "Event" DROP CONSTRAINT IF EXISTS "Event_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_classroomId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_classroomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_evaluationId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_evaluationId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_roomId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_roomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_school_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_subjectId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_subjectId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_teacherId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_teacherId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_termId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_termId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Exam" DROP CONSTRAINT "Exam_yearId_tenant_fkey";
+ALTER TABLE "Exam" DROP CONSTRAINT IF EXISTS "Exam_yearId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ExamDocument" DROP CONSTRAINT "ExamDocument_examId_tenant_fkey";
+ALTER TABLE "ExamDocument" DROP CONSTRAINT IF EXISTS "ExamDocument_examId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ExamDocument" DROP CONSTRAINT "ExamDocument_school_fkey";
+ALTER TABLE "ExamDocument" DROP CONSTRAINT IF EXISTS "ExamDocument_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Expense" DROP CONSTRAINT "Expense_school_fkey";
+ALTER TABLE "Expense" DROP CONSTRAINT IF EXISTS "Expense_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "FeeItem" DROP CONSTRAINT "FeeItem_school_fkey";
+ALTER TABLE "FeeItem" DROP CONSTRAINT IF EXISTS "FeeItem_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "FeeItem" DROP CONSTRAINT "FeeItem_yearId_tenant_fkey";
+ALTER TABLE "FeeItem" DROP CONSTRAINT IF EXISTS "FeeItem_yearId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Grade" DROP CONSTRAINT "Grade_enrollmentId_tenant_fkey";
+ALTER TABLE "Grade" DROP CONSTRAINT IF EXISTS "Grade_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Grade" DROP CONSTRAINT "Grade_evaluationId_tenant_fkey";
+ALTER TABLE "Grade" DROP CONSTRAINT IF EXISTS "Grade_evaluationId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Grade" DROP CONSTRAINT "Grade_school_fkey";
+ALTER TABLE "Grade" DROP CONSTRAINT IF EXISTS "Grade_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "GradeChange" DROP CONSTRAINT "GradeChange_enrollmentId_tenant_fkey";
+ALTER TABLE "GradeChange" DROP CONSTRAINT IF EXISTS "GradeChange_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "GradeChange" DROP CONSTRAINT "GradeChange_school_fkey";
+ALTER TABLE "GradeChange" DROP CONSTRAINT IF EXISTS "GradeChange_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "GradeLock" DROP CONSTRAINT "GradeLock_classroomId_tenant_fkey";
+ALTER TABLE "GradeLock" DROP CONSTRAINT IF EXISTS "GradeLock_classroomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "GradeLock" DROP CONSTRAINT "GradeLock_school_fkey";
+ALTER TABLE "GradeLock" DROP CONSTRAINT IF EXISTS "GradeLock_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "GradeLock" DROP CONSTRAINT "GradeLock_termId_tenant_fkey";
+ALTER TABLE "GradeLock" DROP CONSTRAINT IF EXISTS "GradeLock_termId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Guardian" DROP CONSTRAINT "Guardian_school_fkey";
+ALTER TABLE "Guardian" DROP CONSTRAINT IF EXISTS "Guardian_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ImportJob" DROP CONSTRAINT "ImportJob_school_fkey";
+ALTER TABLE "ImportJob" DROP CONSTRAINT IF EXISTS "ImportJob_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Installment" DROP CONSTRAINT "Installment_enrollmentId_tenant_fkey";
+ALTER TABLE "Installment" DROP CONSTRAINT IF EXISTS "Installment_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Installment" DROP CONSTRAINT "Installment_school_fkey";
+ALTER TABLE "Installment" DROP CONSTRAINT IF EXISTS "Installment_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Invoice" DROP CONSTRAINT "Invoice_enrollmentId_tenant_fkey";
+ALTER TABLE "Invoice" DROP CONSTRAINT IF EXISTS "Invoice_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Invoice" DROP CONSTRAINT "Invoice_school_fkey";
+ALTER TABLE "Invoice" DROP CONSTRAINT IF EXISTS "Invoice_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_classSubjectId_tenant_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_classSubjectId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_classroomId_tenant_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_classroomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_roomId_tenant_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_roomId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_school_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_slotId_tenant_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_slotId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_teacherId_tenant_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_teacherId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Lesson" DROP CONSTRAINT "Lesson_yearId_tenant_fkey";
+ALTER TABLE "Lesson" DROP CONSTRAINT IF EXISTS "Lesson_yearId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Level" DROP CONSTRAINT "Level_school_fkey";
+ALTER TABLE "Level" DROP CONSTRAINT IF EXISTS "Level_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Loan" DROP CONSTRAINT "Loan_bookId_tenant_fkey";
+ALTER TABLE "Loan" DROP CONSTRAINT IF EXISTS "Loan_bookId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Loan" DROP CONSTRAINT "Loan_school_fkey";
+ALTER TABLE "Loan" DROP CONSTRAINT IF EXISTS "Loan_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Loan" DROP CONSTRAINT "Loan_studentId_tenant_fkey";
+ALTER TABLE "Loan" DROP CONSTRAINT IF EXISTS "Loan_studentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Notification" DROP CONSTRAINT "Notification_school_fkey";
+ALTER TABLE "Notification" DROP CONSTRAINT IF EXISTS "Notification_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Notification" DROP CONSTRAINT "Notification_userId_tenant_fkey";
+ALTER TABLE "Notification" DROP CONSTRAINT IF EXISTS "Notification_userId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Payment" DROP CONSTRAINT "Payment_enrollmentId_tenant_fkey";
+ALTER TABLE "Payment" DROP CONSTRAINT IF EXISTS "Payment_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Payment" DROP CONSTRAINT "Payment_school_fkey";
+ALTER TABLE "Payment" DROP CONSTRAINT IF EXISTS "Payment_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Room" DROP CONSTRAINT "Room_school_fkey";
+ALTER TABLE "Room" DROP CONSTRAINT IF EXISTS "Room_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Sequence" DROP CONSTRAINT "Sequence_school_fkey";
+ALTER TABLE "Sequence" DROP CONSTRAINT IF EXISTS "Sequence_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ServiceEnrollment" DROP CONSTRAINT "ServiceEnrollment_school_fkey";
+ALTER TABLE "ServiceEnrollment" DROP CONSTRAINT IF EXISTS "ServiceEnrollment_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ServiceEnrollment" DROP CONSTRAINT "ServiceEnrollment_studentId_tenant_fkey";
+ALTER TABLE "ServiceEnrollment" DROP CONSTRAINT IF EXISTS "ServiceEnrollment_studentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Setting" DROP CONSTRAINT "Setting_school_fkey";
+ALTER TABLE "Setting" DROP CONSTRAINT IF EXISTS "Setting_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SmsOutbox" DROP CONSTRAINT "SmsOutbox_absenceId_tenant_fkey";
+ALTER TABLE "SmsOutbox" DROP CONSTRAINT IF EXISTS "SmsOutbox_absenceId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SmsOutbox" DROP CONSTRAINT "SmsOutbox_guardianId_tenant_fkey";
+ALTER TABLE "SmsOutbox" DROP CONSTRAINT IF EXISTS "SmsOutbox_guardianId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SmsOutbox" DROP CONSTRAINT "SmsOutbox_school_fkey";
+ALTER TABLE "SmsOutbox" DROP CONSTRAINT IF EXISTS "SmsOutbox_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Staff" DROP CONSTRAINT "Staff_school_fkey";
+ALTER TABLE "Staff" DROP CONSTRAINT IF EXISTS "Staff_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Student" DROP CONSTRAINT "Student_school_fkey";
+ALTER TABLE "Student" DROP CONSTRAINT IF EXISTS "Student_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "StudentGuardian" DROP CONSTRAINT "StudentGuardian_guardianId_tenant_fkey";
+ALTER TABLE "StudentGuardian" DROP CONSTRAINT IF EXISTS "StudentGuardian_guardianId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "StudentGuardian" DROP CONSTRAINT "StudentGuardian_school_fkey";
+ALTER TABLE "StudentGuardian" DROP CONSTRAINT IF EXISTS "StudentGuardian_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "StudentGuardian" DROP CONSTRAINT "StudentGuardian_studentId_tenant_fkey";
+ALTER TABLE "StudentGuardian" DROP CONSTRAINT IF EXISTS "StudentGuardian_studentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Subject" DROP CONSTRAINT "Subject_school_fkey";
+ALTER TABLE "Subject" DROP CONSTRAINT IF EXISTS "Subject_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT "SubjectAppreciation_classSubjectId_tenant_fkey";
+ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT IF EXISTS "SubjectAppreciation_classSubjectId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT "SubjectAppreciation_enrollmentId_tenant_fkey";
+ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT IF EXISTS "SubjectAppreciation_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT "SubjectAppreciation_school_fkey";
+ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT IF EXISTS "SubjectAppreciation_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT "SubjectAppreciation_termId_tenant_fkey";
+ALTER TABLE "SubjectAppreciation" DROP CONSTRAINT IF EXISTS "SubjectAppreciation_termId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Teacher" DROP CONSTRAINT "Teacher_school_fkey";
+ALTER TABLE "Teacher" DROP CONSTRAINT IF EXISTS "Teacher_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Term" DROP CONSTRAINT "Term_school_fkey";
+ALTER TABLE "Term" DROP CONSTRAINT IF EXISTS "Term_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "Term" DROP CONSTRAINT "Term_yearId_tenant_fkey";
+ALTER TABLE "Term" DROP CONSTRAINT IF EXISTS "Term_yearId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "TermReport" DROP CONSTRAINT "TermReport_enrollmentId_tenant_fkey";
+ALTER TABLE "TermReport" DROP CONSTRAINT IF EXISTS "TermReport_enrollmentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "TermReport" DROP CONSTRAINT "TermReport_school_fkey";
+ALTER TABLE "TermReport" DROP CONSTRAINT IF EXISTS "TermReport_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "TermReport" DROP CONSTRAINT "TermReport_termId_tenant_fkey";
+ALTER TABLE "TermReport" DROP CONSTRAINT IF EXISTS "TermReport_termId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "TimeSlot" DROP CONSTRAINT "TimeSlot_school_fkey";
+ALTER TABLE "TimeSlot" DROP CONSTRAINT IF EXISTS "TimeSlot_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "User" DROP CONSTRAINT "User_guardianId_tenant_fkey";
+ALTER TABLE "User" DROP CONSTRAINT IF EXISTS "User_guardianId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "User" DROP CONSTRAINT "User_school_fkey";
+ALTER TABLE "User" DROP CONSTRAINT IF EXISTS "User_school_fkey";
 
 -- DropForeignKey
-ALTER TABLE "User" DROP CONSTRAINT "User_studentId_tenant_fkey";
+ALTER TABLE "User" DROP CONSTRAINT IF EXISTS "User_studentId_tenant_fkey";
 
 -- DropForeignKey
-ALTER TABLE "User" DROP CONSTRAINT "User_teacherId_tenant_fkey";
+ALTER TABLE "User" DROP CONSTRAINT IF EXISTS "User_teacherId_tenant_fkey";
 
 -- AlterTable
 ALTER TABLE "Absence" ALTER COLUMN "schoolId" SET DEFAULT NULLIF(current_setting('app.school_id'::text, true), ''::text);
