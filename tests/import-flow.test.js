@@ -1,0 +1,75 @@
+const H=require('./harness.js');const {T,db}=H;let fail=0,n=0;const ok=(t,c,x='')=>{n++;if(!c){fail++;console.log('FAIL '+t+(x?' — '+x:''))}};
+let id=0;const nid=p=>p+(++id);
+Object.assign(T,{students:[],guardians:[],teachers:[],staff:[],classrooms:[],enrollments:[],jobs:[],fees:[],charges:[]});
+T.classrooms.push({id:'c6a',name:'6e A',capacity:50,yearId:'y',level:{code:'6e'}},{id:'c5b',name:'5e B',capacity:3,yearId:'y',level:{code:'5e'}});
+T.fees.push({yearId:'y',kind:'TUITION',label:'Scolarité',amount:100000,levelCode:null},{yearId:'y',kind:'REGISTRATION',label:'Inscription 5e',amount:15000,levelCode:'5e'},{yearId:'y',kind:'REGISTRATION',label:'Inscription 6e',amount:10000,levelCode:'6e'});
+const yr={id:'y',label:'2026-2027'};
+db.academicYear={findFirst:async()=>yr,findUniqueOrThrow:async()=>yr};
+db.classroom={findMany:async({where})=>T.classrooms.filter(c=>where.yearId?c.yearId===where.yearId:where.id.in.includes(c.id))};
+db.enrollment.groupBy=async()=>{const m={};T.enrollments.filter(e=>['ENROLLED','PENDING'].includes(e.status)).forEach(e=>m[e.classroomId]=(m[e.classroomId]||0)+1);return Object.entries(m).map(([classroomId,c])=>({classroomId,_count:c}))};
+db.student={findMany:async()=>T.students.filter(s=>!s.deletedAt),create:async({data})=>{const g=data.guardians.create.guardian;let gid;if(g.connect)gid=g.connect.id;else{gid=nid('g');T.guardians.push({id:gid,...g.create})}const s={id:nid('s'),...Object.fromEntries(Object.entries(data).filter(([k])=>!['guardians','enrollments'].includes(k))),guardianId:gid};T.students.push(s);const e={id:nid('e'),studentId:s.id,...data.enrollments.create};T.enrollments.push(e);return{...s,guardians:[{guardianId:gid}],enrollments:[{id:e.id}]}}};
+db.guardian={findMany:async({where})=>T.guardians.filter(g=>where.phone.in.includes(g.phone))};
+db.teacher={findMany:async()=>T.teachers,create:async({data})=>{T.teachers.push(data);return data}};db.staff={findMany:async()=>T.staff,create:async({data})=>{T.staff.push(data);return data}};
+db.feeItem={findMany:async({where})=>T.fees.filter(f=>f.yearId===where.yearId)};
+db.charge.createMany=async({data})=>{T.charges.push(...data)};
+db.importJob={create:async({data})=>{const j={id:nid('j'),status:'PREVIEW',created:0,skipped:0,...data};T.jobs.push(j);return j},findUniqueOrThrow:async({where})=>T.jobs.find(j=>j.id===where.id),updateMany:async({where,data})=>{const j=T.jobs.find(x=>x.id===where.id&&x.status===where.status);if(!j)return{count:0};Object.assign(j,data);return{count:1}}};
+const A=H.load(H.ROOT+'/src/app/(app)/import/actions.ts');
+const U=(role,uid)=>({id:uid||'u-'+role,role});
+const csv=(rows)=>'Nom;Prénoms;Sexe;Date de naissance;Classe;Parent;Téléphone parent\r\n'+rows.map(r=>r.join(';')).join('\r\n');
+const fileFd=(type,text,name='eleves.csv')=>{const f=new FormData();f.append('type',type);if(text!==null)f.append('file',new File([text],name));return f};
+const prev=async(type,text,name)=>{try{const r=await A.previewImport(undefined,fileFd(type,text,name));return{state:r}}catch(e){if(e.message.startsWith('REDIRECT:'))return{to:e.message.slice(9)};return{crash:e.message}}};
+const act=async(fn,o)=>{const f=new FormData();for(const[k,v]of Object.entries(o))f.append(k,v);try{await fn(f);return{ok:true}}catch(e){const m=e.message;if(m.startsWith('REDIRECT:')){const u=m.slice(9);return u.includes('error=')?{err:decodeURIComponent(u.split('error=')[1])}:{to:u}}return{crash:m}}};
+(async()=>{
+const lines=[['Koné','Awa','F','12/05/2013','6e A','Koné Ali','0700000001'],['Koné','Ibrahim','M','03/02/2011','6e A','Koné Ali','0700000001'],['Traoré','Fatou','F','01/01/2013','5e B','Traoré Sy','0700000002'],['Zzz','Erreur','X','01/01/2013','6e A','P','0700000003'],['Koné','Awa','F','12/05/2013','6e A','Koné Ali','0700000001']];
+H.setUser(U('SECRETARY','sec1'));
+let r=await prev('students',csv(lines));ok('aperçu : redirection vers /import/<id>',/^\/import\/j\d+$/.test(r.to),JSON.stringify(r));
+const job1=T.jobs[0];ok('aperçu : AUCUN élève écrit dans la base',T.students.length===0&&T.enrollments.length===0&&T.guardians.length===0);
+ok('aperçu : tâche en attente, 3 lignes valides conservées (pas le fichier)',job1.status==='PREVIEW'&&job1.rows.length===3&&job1.stats.valid===3&&job1.stats.errors===1&&job1.stats.duplicates===1,JSON.stringify(job1.stats));
+ok('aperçu : rapport avec numéro de ligne Excel (erreur ligne 5, doublon ligne 6)',job1.issues.some(i=>i.line===5&&i.level==='error')&&job1.issues.some(i=>i.line===6&&i.level==='duplicate'),JSON.stringify(job1.issues.map(i=>[i.line,i.level])));
+r=await prev('students','Nom;Prénoms\r\nA;B');ok('colonnes manquantes : message avec colonnes trouvées',/Colonnes obligatoires introuvables : Sexe, Classe/.test(r.state?.error)&&/Colonnes trouvées : Nom, Prénoms/.test(r.state.error),r.state?.error);
+r=await prev('students','x',"liste.xls");ok('.xls refusé',/\.xlsx ou en CSV/.test(r.state?.error));
+r=await prev('students',null);ok('pas de fichier',/Choisissez un fichier/.test(r.state?.error));
+r=await prev('students','');ok('fichier vide (aucun octet) : choisissez un fichier',!!r.state?.error);
+r=await prev('students','Nom;Prénoms;Sexe;Classe;Parent;Téléphone\r\n');ok('seulement des en-têtes : aucune ligne de données',/Aucune ligne de données/.test(r.state?.error),r.state?.error);
+r=await prev('robots','x');ok('type d’import inconnu refusé',/inconnu/.test(r.state?.error));
+H.setUser(U('PARENT'));r=await prev('students',csv(lines));ok('parent ne peut pas importer',/refusé/.test(r.crash));
+H.setUser(U('TEACHER'));r=await prev('teachers','Nom;Prénoms;Sexe\r\nA;B;M');ok('enseignant ne peut pas importer',/refusé/.test(r.crash));
+H.setUser(U('SECRETARY','sec1'));r=await prev('staff','Nom;Prénoms;Sexe;Fonction\r\nA;B;M;Gardien');ok('secrétaire ne peut pas importer du personnel',/refusé/.test(r.crash));
+// validation par un utilisateur SANS droit de valider les inscriptions
+H.setUser(U('SECRETARY','sec2'));r=await act(A.commitImport,{id:job1.id});ok('un autre utilisateur ne peut pas valider l’import d’autrui',/appartient à un autre/.test(r.err),r.err);
+H.setUser(U('SECRETARY','sec1'));r=await act(A.commitImport,{id:job1.id});
+ok('validation : 3 élèves écrits, redirection « done »',/done=1/.test(r.to)&&T.students.length===3,JSON.stringify(r)+' '+T.students.length);
+ok('statut PENDING (la secrétaire ne valide pas les inscriptions) et aucune charge générée',T.enrollments.every(e=>e.status==='PENDING')&&T.charges.length===0);
+ok('matricules attribués dans l’ordre : E20260001, 0002, 0003',T.students.map(s=>s.matricule).join()==='E20260001,E20260002,E20260003',T.students.map(s=>s.matricule).join());
+ok('frères et sœurs : un seul parent partagé (2 parents pour 3 élèves)',T.guardians.length===2&&T.students[0].guardianId===T.students[1].guardianId&&T.students[2].guardianId!==T.students[0].guardianId);
+ok('noms en majuscules, date convertie',T.students[0].lastName==='KONÉ'&&T.students[0].birthDate.toISOString().slice(0,10)==='2013-05-12');
+r=await act(A.commitImport,{id:job1.id});ok('double validation refusée, rien n’est dupliqué',/déjà été traité/.test(r.err)&&T.students.length===3,r.err);
+ok('tâche marquée validée : 3 créés',job1.status==='COMMITTED'&&job1.created===3);
+// deuxième import : frère supplémentaire (parent existant), par l’administrateur (inscriptions validées + frais)
+H.setUser(U('ADMIN'));r=await prev('students',csv([['Koné','Moussa','M','09/09/2012','6e A','Koné Ali','0700000001'],['Bamba','Aya','F','05/05/2013','5e B','Bamba K','0700000004']]));const job2=T.jobs[T.jobs.length-1];
+ok('2e aperçu : les élèves déjà inscrits ne sont pas re-signalés, nouveaux valides',job2.stats.valid===2,JSON.stringify(job2.stats));
+r=await act(A.commitImport,{id:job2.id});
+ok('administrateur : inscriptions ENROLLED',T.enrollments.slice(3).every(e=>e.status==='ENROLLED'));
+ok('parent existant réutilisé pour le nouveau frère (pas de doublon)',T.guardians.filter(g=>g.phone==='0700000001').length===1&&T.students[3].guardianId===T.students[0].guardianId,String(T.guardians.length));
+ok('matricules suivants : E20260004, E20260005',T.students[3].matricule==='E20260004'&&T.students[4].matricule==='E20260005');
+ok('frais générés par niveau : 6e = scolarité + inscription 6e ; 5e = scolarité + inscription 5e',T.charges.filter(c=>c.enrollmentId===T.enrollments[3].id).map(c=>c.label).sort().join()==='Inscription 6e,Scolarité'&&T.charges.filter(c=>c.enrollmentId===T.enrollments[4].id).map(c=>c.label).sort().join()==='Inscription 5e,Scolarité',JSON.stringify(T.charges.map(c=>c.label)));
+// contrôle de dernière minute : classe 5e B (capacité 3) — 2 occupées ; l’aperçu en prévoit 1 ; entre-temps quelqu’un remplit la classe
+H.setUser(U('ADMIN'));r=await prev('students',csv([['Gbagbo','Ama','F','05/05/2013','5e B','Gbagbo P','0700000010'],['Nanan','Eve','F','06/06/2013','6e A','Nanan P','0700000011']]));const job3=T.jobs[T.jobs.length-1];
+ok('aperçu 3 : 2 valides (une place restante en 5e B)',job3.stats.valid===2);
+T.enrollments.push({id:'e-late',classroomId:'c5b',status:'ENROLLED'});T.students.push({id:'s-late',lastName:'NANAN',firstName:'Eve',birthDate:new Date('2013-06-06T00:00:00Z'),matricule:'E20269999'});
+const before=T.students.length;r=await act(A.commitImport,{id:job3.id});
+ok('validation : lignes devenues impossibles ignorées (classe complète, doublon inscrit entre-temps), jamais écrites',T.students.length===before&&job3.created===0&&job3.skipped===2,`students ${T.students.length-before} created ${job3.created} skipped ${job3.skipped}`);
+// annulation
+H.setUser(U('ADMIN'));r=await prev('students',csv([['Kouadio','Jean','M','07/03/2013','6e A','K P','0700000020']]));const job4=T.jobs[T.jobs.length-1];
+r=await act(A.cancelImport,{id:job4.id});ok('annulation : tâche annulée, redirection',job4.status==='CANCELLED'&&r.to==='/import');
+r=await act(A.commitImport,{id:job4.id});ok('validation après annulation refusée',/déjà été traité ou annulé/.test(r.err),r.err);
+r=await act(A.cancelImport,{id:job1.id});ok('annuler un import déjà validé refusé',/déjà été traité/.test(r.err));
+// enseignants et personnel
+H.setUser(U('ADMIN'));r=await prev('teachers','Nom;Prénoms;Sexe;E-mail;Contrat\r\nDiallo;Moussa;M;m@e.ci;CDI\r\nSow;Aïcha;F;;Vacataire');const jt=T.jobs[T.jobs.length-1];r=await act(A.commitImport,{id:jt.id});
+ok('enseignants : ENS0001, ENS0002, contrat vacataire',T.teachers.map(t=>t.matricule).join()==='ENS0001,ENS0002'&&T.teachers[1].contract==='VACATAIRE'&&T.teachers[0].lastName==='DIALLO');
+r=await prev('teachers','Nom;Prénoms;Sexe;E-mail\r\nDiallo;Moussa;M;M@E.CI');const jt2=T.jobs[T.jobs.length-1];ok('ré-import d’un enseignant existant : doublon, rien à écrire',jt2.stats.duplicates===1&&jt2.stats.valid===0);
+r=await prev('staff','Nom;Prénoms;Sexe;Fonction\r\nTraoré;Fatou;F;Secrétaire');const js=T.jobs[T.jobs.length-1];r=await act(A.commitImport,{id:js.id});ok('personnel : PER0001 avec fonction',T.staff[0]?.matricule==='PER0001'&&T.staff[0].function==='Secrétaire');
+const aud=H.AUDIT.map(a=>a.action);ok('audit : aperçu, validation, annulation',['IMPORT_PREVIEW','IMPORT_COMMIT','IMPORT_CANCEL'].every(a=>aud.includes(a)));
+ok('l’audit ne contient ni téléphone ni nom d’élève',!/0700000001|Koné|KONÉ/.test(JSON.stringify(H.AUDIT)));
+console.log(fail?fail+' ÉCHEC(S) sur '+n:'Tous les tests passent ('+n+' vérifications)');
+})().catch(e=>console.log('CRASH',e.stack));

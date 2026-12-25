@@ -1,0 +1,29 @@
+# Production : ajoute Caddy (HTTPS automatique) devant l'application. À utiliser AVEC le fichier de base :
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# La base n'a aucun port publié. L'application n'est joignable que par Caddy (et depuis le serveur lui-même, sur 127.0.0.1:3000).
+services:
+  app:
+    environment:
+      NODE_ENV: production
+      TRUSTED_PROXY_HOPS: "1"          # Caddy est le seul relais devant l'application
+      SMS_API_URL: ${SMS_API_URL:-}
+      SMS_API_TOKEN: ${SMS_API_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/sante').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      app: { condition: service_healthy }
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?à définir dans .env (nom de domaine du site)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes: { caddy_data: {}, caddy_config: {} }

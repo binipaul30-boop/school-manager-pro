@@ -1,0 +1,10 @@
+.env
+node_modules
+.next
+storage
+backups/
+.env
+*.bak
+.env.*
+!.env.example
+.env*.local

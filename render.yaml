@@ -1,0 +1,29 @@
+# Blueprint Render : https://render.com/docs/blueprint-spec
+# AUCUNE valeur secrète dans ce fichier : « sync: false » = Render vous demande la valeur dans son tableau de bord.
+#
+# Les migrations ne sont PAS lancées par Render : elles s'appliquent depuis votre poste, avec le propriétaire Neon
+# (voir docs/GUIDE_NEON_RENDER.md). L'application ne reçoit donc JAMAIS l'URL du propriétaire.
+services:
+  - type: web
+    name: school-manager-pro
+    runtime: docker
+    plan: starter            # un disque persistant exige une offre payante
+    # region: à choisir la plus proche de votre projet Neon (même région = moins de latence)
+    healthCheckPath: /api/sante
+    disk:
+      name: smp-storage
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL            # rôle smp_app (soumis à la Row-Level Security)
+        sync: false
+      - key: DATABASE_PLATFORM_URL   # rôle smp_platform
+        sync: false
+      - key: SESSION_SECRET          # longue chaîne aléatoire
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET  # au moins 32 caractères ; le webhook refuse tout sinon
+        sync: false
+      - key: UPLOAD_DIR
+        value: /data/storage
+      - key: TRUSTED_PROXY_HOPS      # à vérifier après le premier déploiement (voir le guide)
+        value: "1"

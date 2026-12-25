@@ -1,0 +1,45 @@
+# Les mots de passe viennent du fichier .env (voir .env.example). La base n'est PAS exposée sur le réseau.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: smp_owner
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?à définir dans .env}
+      POSTGRES_DB: smp
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?à définir dans .env}
+      PLATFORM_DB_PASSWORD: ${PLATFORM_DB_PASSWORD:?à définir dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/db-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U smp_owner -d smp"]
+      interval: 5s
+      retries: 20
+  migrate:
+    build: .
+    command: sh -c "npx prisma migrate deploy && npm run db:seed"
+    environment: &env
+      DATABASE_URL: postgresql://smp_app:${APP_DB_PASSWORD}@db:5432/smp
+      DATABASE_PLATFORM_URL: postgresql://smp_platform:${PLATFORM_DB_PASSWORD}@db:5432/smp
+      MIGRATION_DATABASE_URL: postgresql://smp_owner:${OWNER_DB_PASSWORD}@db:5432/smp
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?}
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-plateforme@school.local}
+    depends_on:
+      db: { condition: service_healthy }
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://smp_app:${APP_DB_PASSWORD}@db:5432/smp
+      DATABASE_PLATFORM_URL: postgresql://smp_platform:${PLATFORM_DB_PASSWORD}@db:5432/smp
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      UPLOAD_DIR: /data/storage
+    ports: ["127.0.0.1:3000:3000"]   # à publier derrière un proxy HTTPS
+    volumes: [files:/data/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+volumes: { pgdata: {}, files: {} }

@@ -1,0 +1,937 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")              // rôle smp_app : soumis à la Row-Level Security
+  directUrl = env("MIGRATION_DATABASE_URL")    // propriétaire des tables : migrations uniquement
+}
+
+// Montants en FCFA : entiers (pas de centimes).
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  DIRECTOR
+  CENSEUR
+  EDUCATOR
+  SECRETARY
+  ACCOUNTANT
+  TEACHER
+  PARENT
+  STUDENT
+}
+enum Sex {
+  M
+  F
+}
+enum EnrollStatus {
+  ENROLLED
+  PENDING
+  REFUSED
+  WITHDRAWN
+}
+enum EnrollKind {
+  NEW
+  REENROLL
+}
+enum YearDecision {
+  PROMOTED
+  REPEAT
+  EXCLUDED
+}
+enum Contract {
+  CDI
+  CDD
+  VACATAIRE
+  STAGE
+}
+enum WorkStatus {
+  ACTIVE
+  LEAVE
+  SUSPENDED
+  LEFT
+}
+enum RoomType {
+  CLASSROOM
+  LAB
+  SPECIALIZED
+  SPORT
+  COMMON
+  LIBRARY
+  INFIRMARY
+}
+enum RoomStatus {
+  AVAILABLE
+  WORKS
+  RESERVED
+  OUT_OF_ORDER
+}
+enum EvalKind {
+  INTERRO
+  DEVOIR
+  COMPOSITION
+  PRATIQUE
+  EXPOSE
+  EXAMEN_BLANC
+}
+enum AbsenceKind {
+  ABSENCE
+  LATE
+  SANCTION
+  WARNING
+  DISTINCTION
+}
+enum FeeKind {
+  REGISTRATION
+  TUITION
+  CANTEEN
+  TRANSPORT
+  OTHER
+}
+enum PayMethod {
+  CASH
+  TRANSFER
+  MOBILE_MONEY
+  CHEQUE
+}
+
+model User {
+  schoolId String? @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role
+  active       Boolean   @default(true)
+  mustChangePassword Boolean @default(false)
+  passwordChangedAt DateTime?                // invalide toutes les sessions émises avant cette date
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  lastLoginAt  DateTime?
+  teacher      Teacher?  @relation(fields: [teacherId], references: [id])
+  teacherId    String?   @unique
+  student      Student?  @relation(fields: [studentId], references: [id])
+  studentId    String?   @unique
+  guardian     Guardian? @relation(fields: [guardianId], references: [id])
+  guardianId   String?   @unique
+  createdAt    DateTime  @default(now())
+  audits       AuditLog[]
+  notifications Notification[]
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model AcademicYear {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String   @id @default(cuid())
+  label     String            // ex. 2026-2027
+  startsOn  DateTime
+  endsOn    DateTime
+  current   Boolean  @default(false)
+  archived  Boolean  @default(false)
+  classrooms Classroom[]
+  terms     Term[]
+  enrollments Enrollment[]
+  feeItems  FeeItem[]
+  exams     Exam[]
+  lessons   Lesson[]
+  @@unique([schoolId, label])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Level {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id   String @id @default(cuid())
+  code String                    // 6e, 5e, 4e, 3e, 2nde, 1re, Tle
+  rank Int                    // 1..7 : sert au passage automatique
+  classrooms Classroom[]
+  @@unique([schoolId, code])
+  @@unique([schoolId, rank])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Room {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String     @id @default(cuid())
+  code      String
+  type      RoomType
+  capacity  Int
+  building  String?
+  equipment String?
+  status    RoomStatus @default(AVAILABLE)
+  classrooms Classroom[]
+  exams     Exam[]
+  @@unique([schoolId, code])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Classroom {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String @id @default(cuid())
+  year      AcademicYear @relation(fields: [yearId], references: [id])
+  yearId    String
+  level     Level  @relation(fields: [levelId], references: [id])
+  levelId   String
+  name      String                       // ex. 6e A
+  series    String?
+  capacity  Int    @default(50)
+  room      Room?  @relation(fields: [roomId], references: [id])
+  roomId    String?
+  headTeacher Teacher? @relation(fields: [headTeacherId], references: [id])
+  headTeacherId String?
+  enrollments Enrollment[]
+  subjects  ClassSubject[]
+  gradeLocks GradeLock[]
+  exams Exam[]
+  @@unique([yearId, name])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Student {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String   @id @default(cuid())
+  matricule String
+  lastName  String
+  firstName String
+  sex       Sex
+  birthDate DateTime?
+  birthPlace String?
+  nationality String @default("Ivoirienne")
+  address   String?
+  phone     String?
+  photoPath String?
+  previousSchool String?
+  lastClass String?
+  deletedAt DateTime?                    // suppression logique uniquement
+  createdAt DateTime @default(now())
+  guardians StudentGuardian[]
+  enrollments Enrollment[]
+  user      User?
+  @@index([lastName, firstName])
+  @@unique([schoolId, matricule])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Guardian {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id       String @id @default(cuid())
+  name     String
+  phone    String
+  email    String?
+  relation String?
+  students StudentGuardian[]
+  user     User?
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model StudentGuardian {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  student   Student  @relation(fields: [studentId], references: [id])
+  studentId String
+  guardian  Guardian @relation(fields: [guardianId], references: [id])
+  guardianId String
+  @@id([studentId, guardianId])
+  @@index([schoolId])
+}
+
+model Enrollment {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id          String       @id @default(cuid())
+  student     Student      @relation(fields: [studentId], references: [id])
+  studentId   String
+  year        AcademicYear @relation(fields: [yearId], references: [id])
+  yearId      String
+  classroom   Classroom    @relation(fields: [classroomId], references: [id])
+  classroomId String
+  status      EnrollStatus @default(ENROLLED)
+  kind        EnrollKind   @default(NEW)
+  decision    YearDecision?              // décision de fin d'année
+  enrolledOn  DateTime     @default(now())
+  grades      Grade[]
+  reports     TermReport[]
+  absences    Absence[]
+  charges     Charge[]
+  discounts   Discount[]
+  payments    Payment[]
+  installments Installment[]
+  appreciations SubjectAppreciation[]
+  invoices Invoice[]
+  @@unique([studentId, yearId])
+  @@index([classroomId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Teacher {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String  @id @default(cuid())
+  matricule String
+  lastName  String
+  firstName String
+  sex       Sex
+  phone     String?
+  email     String?
+  address   String?
+  qualification String?
+  contract  Contract   @default(CDI)
+  status    WorkStatus @default(ACTIVE)
+  hiredOn   DateTime?
+  salary    Int        @default(0)
+  hasBiometric Boolean @default(false)   // indicateur seulement : aucune empreinte stockée
+  photoPath String?
+  user      User?
+  classSubjects ClassSubject[]
+  headOf    Classroom[]
+  exams     Exam[]
+  @@unique([schoolId, matricule])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Staff {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String  @id @default(cuid())
+  matricule String
+  lastName  String
+  firstName String
+  sex       Sex
+  function  String                        // Directeur, Censeur, Secrétaire, Comptable...
+  phone     String?
+  email     String?
+  contract  Contract   @default(CDI)
+  status    WorkStatus @default(ACTIVE)
+  hiredOn   DateTime?
+  salary    Int        @default(0)
+  @@unique([schoolId, matricule])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Subject {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id   String @id @default(cuid())
+  name String
+  classSubjects ClassSubject[]
+  exams Exam[]
+  @@unique([schoolId, name])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model ClassSubject {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id          String    @id @default(cuid())
+  classroom   Classroom @relation(fields: [classroomId], references: [id])
+  classroomId String
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+  subjectId   String
+  teacher     Teacher?  @relation(fields: [teacherId], references: [id])
+  teacherId   String?
+  coef        Int       @default(1)
+  weeklyHours Int       @default(1)
+  evaluations Evaluation[]
+  appreciations SubjectAppreciation[]
+  lessons Lesson[]
+  @@unique([classroomId, subjectId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Term {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id     String @id @default(cuid())
+  year   AcademicYear @relation(fields: [yearId], references: [id])
+  yearId String
+  number Int                                // 1, 2, 3
+  evaluations Evaluation[]
+  reports TermReport[]
+  locks  GradeLock[]
+  appreciations SubjectAppreciation[]
+  exams Exam[]
+  @@unique([yearId, number])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model GradeLock {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id          String    @id @default(cuid())
+  classroom   Classroom @relation(fields: [classroomId], references: [id])
+  classroomId String
+  term        Term      @relation(fields: [termId], references: [id])
+  termId      String
+  lockedAt    DateTime  @default(now())
+  lockedById  String
+  @@unique([classroomId, termId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Evaluation {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  classSubject ClassSubject @relation(fields: [classSubjectId], references: [id])
+  classSubjectId String
+  term         Term   @relation(fields: [termId], references: [id])
+  termId       String
+  kind         EvalKind
+  title        String
+  date         DateTime?
+  maxScore     Int    @default(20)
+  coef         Float  @default(1)
+  validatedAt  DateTime?                  // non nul = évaluation validée (saisie verrouillée)
+  validatedOnce Boolean @default(false)   // vrai dès la 1re validation : toute modification est ensuite tracée
+  unlockReason String?
+  grades       Grade[]
+  exam         Exam?
+  @@unique([classSubjectId, termId, title])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Grade {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  evaluation   Evaluation @relation(fields: [evaluationId], references: [id])
+  evaluationId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  score        Decimal? @db.Decimal(5, 2)
+  absent       Boolean  @default(false)     // absence à l'évaluation
+  @@unique([evaluationId, enrollmentId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model TermReport {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id         String @id @default(cuid())
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  term       Term   @relation(fields: [termId], references: [id])
+  termId     String
+  average    Decimal? @db.Decimal(5, 2)
+  rank       Int?
+  councilComment String?
+  decision   YearDecision?
+  distinction String?
+  @@unique([enrollmentId, termId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Absence {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id         String @id @default(cuid())
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  kind       AbsenceKind
+  date       DateTime
+  reason     String?
+  justified  Boolean @default(false)
+  sanction   String?                         // type de sanction ou de distinction
+  lateMinutes Int?                           // retards : minutes
+  missedHours Int?                           // absences : heures manquées (vide = journée)
+  recordedById String
+  createdAt  DateTime @default(now())
+  justifiedAt DateTime?
+  justifiedById String?
+  justification String?
+  notifiedAt DateTime?                       // parents prévenus (notification + SMS en file)
+  voidedAt   DateTime?                       // une saisie erronée est annulée avec motif, jamais supprimée
+  voidReason String?
+  voidedById String?
+  @@index([date])
+  @@index([enrollmentId, date])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model FeeItem {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id      String @id @default(cuid())
+  year    AcademicYear @relation(fields: [yearId], references: [id])
+  yearId  String
+  kind    FeeKind
+  label   String
+  amount  Int
+  levelCode String?                          // null = tous les niveaux
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Charge {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  kind         FeeKind
+  label        String
+  amount       Int
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Installment {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  kind         FeeKind @default(TUITION)
+  dueOn        DateTime
+  amount       Int
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Discount {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  amount       Int
+  reason       String
+  approvedById String
+  createdAt    DateTime @default(now())
+  voidedAt     DateTime?                     // une remise annulée reste visible et tracée
+  voidReason   String?
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Payment {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  receiptNo    String                // ex. REC-2026-000123 (séquence sans trou)
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  kind         FeeKind
+  amount       Int
+  method       PayMethod
+  paidAt       DateTime @default(now())
+  cashierId    String
+  voidedAt     DateTime?
+  voidReason   String?
+  voidedById   String?
+  @@index([paidAt])
+  @@unique([schoolId, receiptNo])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Expense {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id         String @id @default(cuid())
+  label      String
+  category   String
+  amount     Int
+  spentOn    DateTime
+  method     PayMethod @default(CASH)
+  recordedById String
+  createdAt  DateTime @default(now())
+  voidedAt   DateTime?
+  voidReason String?
+  voidedById String?
+  @@index([spentOn])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Sequence {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  key   String
+  value Int    @default(0)
+  @@id([schoolId, key])
+  @@index([schoolId])
+}
+
+model AuditLog {
+  schoolId String? @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String   @id @default(cuid())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+  action    String                           // LOGIN, LOGIN_FAILED, CREATE, UPDATE, VOID, LOCK...
+  entity    String?
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now())
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model SubjectAppreciation {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  term         Term   @relation(fields: [termId], references: [id])
+  termId       String
+  classSubject ClassSubject @relation(fields: [classSubjectId], references: [id])
+  classSubjectId String
+  text         String
+  @@unique([enrollmentId, termId, classSubjectId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model GradeChange {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  evaluationId String
+  enrollmentId String
+  oldValue     String?                       // « 12.5 », « A » (absent) ou vide
+  newValue     String?
+  reason       String?
+  userId       String
+  createdAt    DateTime @default(now())
+  @@index([evaluationId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Setting {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  key   String
+  value String
+  @@id([schoolId, key])
+  @@index([schoolId])
+}
+
+enum ExamKind {
+  TRIMESTRIEL
+  COMPOSITION
+  BLANC
+  FIN_ANNEE
+  SPECIAL
+}
+enum ExamStatus {  // « Examen terminé » est déduit de la date
+  PREPARATION
+  IMPORTED
+  PENDING
+  VALIDATED
+  ARCHIVED
+}
+
+model Exam {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id          String @id @default(cuid())
+  year        AcademicYear @relation(fields: [yearId], references: [id])
+  yearId      String
+  term        Term   @relation(fields: [termId], references: [id])
+  termId      String
+  title       String
+  kind        ExamKind
+  classroom   Classroom @relation(fields: [classroomId], references: [id])
+  classroomId String
+  subject     Subject @relation(fields: [subjectId], references: [id])
+  subjectId   String
+  date        DateTime
+  startTime   String?                         // « 08:00 »
+  durationMin Int
+  maxScore    Int    @default(20)
+  coef        Float  @default(1)
+  teacher     Teacher? @relation(fields: [teacherId], references: [id])
+  teacherId   String?                         // enseignant responsable
+  room        Room?  @relation(fields: [roomId], references: [id])
+  roomId      String?
+  evaluation  Evaluation? @relation(fields: [evaluationId], references: [id])
+  evaluationId String? @unique
+  status      ExamStatus @default(PREPARATION)
+  validatedAt DateTime?
+  validatedById String?
+  publishedAt DateTime?                       // avant cette date, élèves et parents n'accèdent pas aux sujets
+  archivedAt  DateTime?
+  createdById String
+  createdAt   DateTime @default(now())
+  documents   ExamDocument[]
+  @@index([date])
+  @@index([classroomId, date])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model ExamDocument {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  exam         Exam   @relation(fields: [examId], references: [id])
+  examId       String
+  name         String
+  storedName   String @unique
+  ext          String
+  size         Int
+  sha256       String
+  uploadedById String
+  uploadedAt   DateTime @default(now())
+  @@index([examId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model CashClosure {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id          String @id @default(cuid())
+  date        DateTime
+  totalIn     Int
+  totalOut    Int
+  expectedCash Int                           // espèces attendues : encaissements espèces − dépenses espèces
+  countedCash Int?                           // espèces comptées physiquement
+  note        String?
+  closedById  String
+  closedAt    DateTime @default(now())
+  @@unique([schoolId, date])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Invoice {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  number       String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+  total        Int
+  lines        Json
+  issuedById   String
+  issuedAt     DateTime @default(now())
+  @@unique([schoolId, number])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+enum SmsStatus {
+  PENDING
+  SENT
+  FAILED
+}
+model Notification {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String @id @default(cuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, readAt])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model SmsOutbox {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id         String @id @default(cuid())
+  toPhone    String
+  body       String
+  status     SmsStatus @default(PENDING)
+  guardianId String?
+  absenceId  String?
+  createdAt  DateTime @default(now())
+  sentAt     DateTime?
+  sentById   String?
+  @@index([status, createdAt])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+enum ImportStatus {
+  PREVIEW
+  COMMITTED
+  CANCELLED
+}
+model ImportJob {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id          String @id @default(cuid())
+  type        String                         // students | teachers | staff
+  filename    String
+  status      ImportStatus @default(PREVIEW)
+  rows        Json                           // lignes valides, normalisées (le fichier d'origine n'est pas conservé)
+  issues      Json                           // erreurs, doublons et avertissements (1000 maximum)
+  stats       Json
+  truncated   Boolean @default(false)
+  created     Int @default(0)
+  skipped     Int @default(0)
+  createdById String
+  createdAt   DateTime @default(now())
+  committedAt DateTime?
+  @@index([createdAt])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+enum SlotKind {
+  COURSE
+  BREAK
+}
+model TimeSlot {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id        String @id @default(cuid())
+  position  Int                   // ordre dans la journée
+  label     String
+  startTime String                           // « 07:30 »
+  endTime   String
+  kind      SlotKind @default(COURSE)
+  lessons   Lesson[]
+  @@unique([schoolId, position])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+model Lesson {
+  schoolId String  @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  id           String @id @default(cuid())
+  year         AcademicYear @relation(fields: [yearId], references: [id])
+  yearId       String
+  classSubject ClassSubject @relation(fields: [classSubjectId], references: [id])
+  classSubjectId String
+  classroomId  String                        // copies de ClassSubject : permettent les contraintes d'unicité ci-dessous
+  teacherId    String?
+  roomId       String?
+  day          Int                           // 1 = lundi … 7 = dimanche
+  slot         TimeSlot @relation(fields: [slotId], references: [id])
+  slotId       String
+  createdById  String
+  createdAt    DateTime @default(now())
+  // La base elle-même interdit les doubles réservations, même si deux personnes saisissent en même temps.
+  @@unique([yearId, classroomId, day, slotId])
+  @@unique([yearId, teacherId, day, slotId])
+  @@unique([yearId, roomId, day, slotId])
+  @@index([classSubjectId])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Book {
+  id String @id @default(cuid())
+  schoolId String @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  title String
+  author String
+  copies Int
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Loan {
+  id String @id @default(cuid())
+  schoolId String @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  bookId String
+  studentId String
+  dueOn DateTime
+  returnedAt DateTime?
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model ServiceEnrollment {
+  id String @id @default(cuid())
+  schoolId String @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  kind String
+  studentId String
+  detail String
+  endedAt DateTime?
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Event {
+  id String @id @default(cuid())
+  schoolId String @default(dbgenerated("NULLIF(current_setting('app.school_id'::text, true), ''::text)"))
+  title String
+  date DateTime
+  details String
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+// ───────────── Plateforme (hors périmètre d'un établissement) ─────────────
+
+enum SchoolStatus {
+  ACTIVE
+  SUSPENDED
+}
+enum SubStatus {
+  TRIAL
+  ACTIVE
+}
+enum SubPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+model School {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  name           String
+  logoPath       String?
+  primaryColor   String       @default("#0f2a4a")
+  secondaryColor String       @default("#38bdf8")
+  address        String?
+  phone          String?
+  email          String?
+  status         SchoolStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now())
+  subscription   Subscription?
+  payments       SubscriptionPayment[]
+}
+model Plan {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  name          String
+  priceMonthly  Int
+  features      String[]
+  active        Boolean  @default(true)
+  subscriptions Subscription[]
+  payments      SubscriptionPayment[]
+}
+model Subscription {
+  id               String    @id @default(cuid())
+  school           School    @relation(fields: [schoolId], references: [id])
+  schoolId         String    @unique
+  plan             Plan      @relation(fields: [planId], references: [id])
+  planId           String
+  status           SubStatus @default(TRIAL)
+  currentPeriodEnd DateTime
+  graceDays        Int       @default(7)
+}
+model SubscriptionPayment {
+  id              String           @id @default(cuid())
+  school          School           @relation(fields: [schoolId], references: [id])
+  schoolId        String
+  plan            Plan             @relation(fields: [planId], references: [id])
+  planId          String
+  months          Int
+  amount          Int
+  reference       String           @unique
+  providerEventId String?          @unique
+  status          SubPaymentStatus @default(PENDING)
+  createdAt       DateTime         @default(now())
+  paidAt          DateTime?
+  invoice         SubscriptionInvoice?
+  @@index([schoolId])
+}
+model SubscriptionInvoice {
+  id        String              @id @default(cuid())
+  number    String              @unique
+  schoolId  String
+  payment   SubscriptionPayment @relation(fields: [paymentId], references: [id])
+  paymentId String              @unique
+  amount    Int
+  issuedAt  DateTime            @default(now())
+  @@index([schoolId])
+}
+model PlatformSequence {
+  key   String @id
+  value Int    @default(0)
+}
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  ip        String?
+  userAgent String?
+  @@index([userId])
+}
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String?
+  createdAt DateTime @default(now())
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}

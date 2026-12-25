@@ -1,0 +1,1 @@
+export const ROLE_LABEL: Record<string, string> = { SUPER_ADMIN: "Super administrateur", ADMIN: "Administrateur", DIRECTOR: "Chef d'établissement", CENSEUR: "Censeur", EDUCATOR: "Éducateur", SECRETARY: "Secrétaire", ACCOUNTANT: "Comptable", TEACHER: "Enseignant", PARENT: "Parent d'élève", STUDENT: "Élève" };
