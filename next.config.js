@@ -16,6 +16,7 @@ const headers = [
 // Les téléversements de sujets passent par des actions serveur : limite relevée (4 fichiers de 15 Mo ≈ marge incluse).
 module.exports = {
   poweredByHeader: false,
+  output: "standalone",
   serverExternalPackages: ["@node-rs/argon2"], // module natif (Argon2id) : chargé tel quel côté serveur
   experimental: { serverActions: { bodySizeLimit: "70mb" } },
   // Les routes de documents gardent leur propre CSP « sandbox ».
